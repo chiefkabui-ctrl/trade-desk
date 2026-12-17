@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Select capture region</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+        cursor: crosshair;
+        user-select: none;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+      }
+      .dim {
+        position: fixed;
+        inset: 0;
+        background: rgba(3, 7, 12, 0.38);
+      }
+      .sel {
+        position: fixed;
+        display: none;
+        border: 1.5px solid #7dd3fc;
+        background: rgba(125, 211, 252, 0.08);
+        box-shadow: 0 0 0 9999px rgba(3, 7, 12, 0.38), 0 0 0 1px rgba(0, 0, 0, 0.4);
+      }
+      .sel.on {
+        display: block;
+      }
+      .hint {
+        position: fixed;
+        top: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 8px 14px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        color: #e8f7ff;
+        background: rgba(12, 18, 24, 0.86);
+        border: 1px solid rgba(125, 211, 252, 0.34);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      .hint b {
+        color: #7dd3fc;
+      }
+      .size {
+        position: fixed;
+        display: none;
+        padding: 3px 7px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+        color: #071016;
+        background: #7dd3fc;
+        font-weight: 700;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dim" id="dim"></div>
+    <div class="sel" id="sel"></div>
+    <div class="size" id="size"></div>
+    <div class="hint">Drag to capture a region · <b>Esc</b> or right-click to cancel</div>
+    <script>
+      const dim = document.getElementById('dim');
+      const sel = document.getElementById('sel');
+      const size = document.getElementById('size');
+      let startX = 0;
+      let startY = 0;
+      let dragging = false;
+
+      function clamp(v, min, max) {
+        return Math.max(min, Math.min(max, v));
+      }
+
+      function rectFrom(e) {
+        const x = clamp(e.clientX, 0, window.innerWidth);
+        const y = clamp(e.clientY, 0, window.innerHeight);
+        const nx = clamp(startX, 0, window.innerWidth);
+        const ny = clamp(startY, 0, window.innerHeight);
+        return {
+          x: Math.min(x, nx),
+          y: Math.min(y, ny),
+          width: Math.abs(x - nx),
+          height: Math.abs(y - ny),
+        };
+      }
+
+      function paint(r) {
+        sel.style.left = r.x + 'px';
+        sel.style.top = r.y + 'px';
+        sel.style.width = r.width + 'px';
+        sel.style.height = r.height + 'px';
+        size.style.display = 'block';
+        size.textContent = Math.round(r.width) + ' × ' + Math.round(r.height);
+        size.style.left = clamp(r.x + r.width - 64, 6, Math.max(6, window.innerWidth - 80)) + 'px';
+        size.style.top = clamp(r.y + r.height + 8, 6, Math.max(6, window.innerHeight - 30)) + 'px';
+      }
+
+      function cancel() {
+        window.captureOverlay && window.captureOverlay.cancel();
+      }
+
+      window.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        dim.style.display = 'none';
+        sel.classList.add('on');
+        paint({ x: startX, y: startY, width: 0, height: 0 });
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        paint(rectFrom(e));
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (!dragging) return;
+        if (e.button !== 0) return;
+        dragging = false;
+        const r = rectFrom(e);
+        if (r.width < 6 || r.height < 6) {
+          sel.classList.remove('on');
+          size.style.display = 'none';
+          dim.style.display = 'block';
+          return;
+        }
+        const rect = {
+          x: Math.round(r.x),
+          y: Math.round(r.y),
+          width: Math.round(r.width),
+          height: Math.round(r.height),
+        };
+        window.captureOverlay && window.captureOverlay.select(rect);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cancel();
+        }
+      });
+
+      window.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        cancel();
+      });
+    </script>
+  </body>
+</html>
