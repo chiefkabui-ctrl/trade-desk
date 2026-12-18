@@ -4,6 +4,24 @@ A standalone, local-first desktop trading journal with fast chart capture, scree
 
 Trade Desk is intentionally trade-only and generic: there are no broker, exchange, account, or platform integrations, and nothing is written into ChiefGPT journals or vaults.
 
+## Download
+
+Prebuilt Windows builds (v0.1.0):
+
+| Build | Download |
+| --- | --- |
+| Installer (NSIS) | [Trade Desk Setup 0.1.0.exe](https://github.com/chiefkabui-ctrl/trade-desk/releases/download/v0.1.0/Trade.Desk.Setup.0.1.0.exe) |
+| Portable (no install) | [Trade Desk 0.1.0.exe](https://github.com/chiefkabui-ctrl/trade-desk/releases/download/v0.1.0/Trade.Desk.0.1.0.exe) |
+| Checksums | [SHA256SUMS.txt](https://github.com/chiefkabui-ctrl/trade-desk/releases/download/v0.1.0/SHA256SUMS.txt) |
+
+All builds: [GitHub Releases](https://github.com/chiefkabui-ctrl/trade-desk/releases).
+
+These builds are unsigned, so Windows SmartScreen may show "Unknown publisher" — choose **More info → Run anyway**, then verify the download against `SHA256SUMS.txt`:
+
+```powershell
+Get-FileHash ".\Trade Desk Setup 0.1.0.exe" -Algorithm SHA256
+```
+
 ## What it does
 
 - **Hybrid window**: frameless, translucent card. Opens as a large resizable dashboard and collapses to a compact floating mini widget with one-click capture shortcuts. Both modes share an always-on-top **Pin on top** toggle (header pin button, mini pin button, Setup switch, or tray menu); it is off by default and can be switched on and off at any time.
