@@ -16,6 +16,18 @@ Prebuilt Windows builds (v0.1.0):
 
 All builds: [GitHub Releases](https://github.com/chiefkabui-ctrl/trade-desk/releases).
 
+### Google Drive mirror
+
+The same three files are also mirrored in a public Google Drive folder: [`Trade Desk` on Google Drive](https://drive.google.com/drive/folders/1ICK7KTcZPZSWLthKe26hDjTh1P3O4PgJ).
+
+| Build | Drive link |
+| --- | --- |
+| Installer (NSIS) | [Trade Desk Setup 0.1.0.exe](https://drive.google.com/file/d/1TypZPgNm9_s23srgvtQrJJITgpuqTndU/view?usp=sharing) |
+| Portable (no install) | [Trade Desk 0.1.0.exe](https://drive.google.com/file/d/1swMWdN6HJNnUBFSJPgIcKBE_ecD8sQCm/view?usp=sharing) |
+| Checksums | [SHA256SUMS.txt](https://drive.google.com/file/d/1aqtM0JBSZxpvq8AYBSf__m4Dak2J35nm/view?usp=sharing) |
+
+Google Drive shows a virus-scan warning ("Download anyway") for files over 100 MB, so both executables trigger it. GitHub Releases is the primary download; use Drive as a mirror.
+
 These builds are unsigned, so Windows SmartScreen may show "Unknown publisher" — choose **More info → Run anyway**, then verify the download against `SHA256SUMS.txt`:
 
 ```powershell
