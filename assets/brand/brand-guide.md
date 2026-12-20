@@ -1,6 +1,6 @@
 # Trade Desk — Brand Guide
 
-**Concept:** Candlestick Check — a checkmark whose long arm rises into a candlestick. Trading plus discipline in one mark.
+**Concept:** Desktop Monitor + Candlesticks — a cream computer monitor and stand with a small rising chart on screen: four alternating **up** and **down** candlesticks. Trading at your desk, in one mark.
 
 ![Trade Desk brand preview](preview.png)
 
@@ -10,28 +10,32 @@
 | --- | --- | --- |
 | Ink (tile base) | `#0B1220` | App background |
 | Tile top (gradient start) | `#121E30` | Top-left of the tile gradient |
-| Check / ink text | `#EEF2EA` | Checkmark on dark; wordmark on dark |
-| Accent — ice blue | `#7DD3FC` | Candle body + wicks |
+| Monitor / cream | `#EEF2EA` | Monitor outline, stand, wordmark |
+| Accent — ice blue | `#7DD3FC` | **Up** candles |
+| Rose | `#FDA4AF` | **Down** candles |
 | Muted text | `#8F9AA4` | Taglines, secondary copy |
 | Light tile (marketing) | `#F5EFE6` | Light variant background |
-| Light accent | `#0EA5E9` | Candle on light backgrounds |
+| Light up candle | `#0EA5E9` | Up candles on light backgrounds |
+| Light down candle | `#E11D48` | Down candles on light backgrounds |
 
 ## Construction
 
 - **Master canvas:** 1024 × 1024.
 - **Tile:** rounded square, inset 24 px each side, corner radius 215 px (22%).
-- **Shared family skeleton:** the checkmark is identical in Trade Desk and Habit Tracker —
-  points `(302, 538) → (456, 691) → (722, 364)` on the 1024 grid, stroke 97 px, round caps and joins.
-- **Apex motif:** a candlestick replaces the top-right check tip — body 87 × 179 px at x 722, 17 px corner radius,
-  wick 16 px wide extending above and below the body.
-- **Small sizes (≤ 32 px):** wicks are dropped and the body is widened/shortened so the accent still reads as a block of color.
+- **Monitor:** rounded screen outline 717 × 512 px (x 154, y 184, radius 80, stroke 59 px cream),
+  a 108 × 123 px neck and a 317 × 63 px rounded base. The screen interior stays the dark tile so the candles pop.
+- **Candles:** four inside the screen at x = 0.310, 0.437, 0.563, 0.690 of the canvas, bodies 72 px wide with 19 px corner radius,
+  wicks 17 px wide. They alternate **up (ice blue) / down (rose) / up / down** and step upward from left to right.
+- **Small sizes (≤ 32 px):** simplified to three chunkier candles (up, down, up) to stay legible at 16 px.
+- **Tray icons:** circular ice-blue disc with the monitor + candles cut out in ink, so the shape reads at 16 px.
+- **macOS template:** pure black + alpha silhouette of the monitor and candles.
 
 ## Clear space & minimum size
 
 - Keep at least half the tile corner radius (≈ 100 px at 1024) clear around the tile.
 - App icon minimum: **16 px** (use `icon-16.png` / the 16 px entry in `icon.ico`).
 - Tray icon minimum: **16 px**; designed for 16/24/32 px at 100–200% Windows scaling.
-- Do not place the dark tile on a dark background without a subtle outline; use `icon-light.svg` on busy/dark imagery.
+- Use `brand/icon-light.svg` on busy or dark imagery where the dark tile would disappear.
 
 ## Files
 
@@ -56,10 +60,10 @@
 
 ## Do / Don't
 
-- **Do** keep the check large and dominant; the candle is an accent, not the main shape.
-- **Do** use the same check skeleton if new marks are added to the family.
-- **Don't** outline, add drop shadows, rotate, or recolor the check away from off-white/ink.
-- **Don't** add text or extra symbols inside the tile — the mark must survive 16 px.
+- **Do** keep the monitor outline cream and the candles inside the screen; up = ice blue, down = rose.
+- **Do** keep the candles alternating and stepping upward so the icon reads as a market chart.
+- **Don't** outline, add drop shadows, rotate, or recolor the monitor away from cream/ink.
+- **Don't** add text, axis labels, or extra symbols inside the tile — the mark must survive 16 px.
 - **Don't** stretch or re-proportion; regenerate with `npm run icons` (`scripts/make-icon.mjs`).
 
 ## Regenerating

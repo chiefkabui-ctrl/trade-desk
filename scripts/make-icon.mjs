@@ -83,55 +83,52 @@ const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 // ---- Brand geometry (normalized 0..1) -------------------------------------
 
 const INK = [11, 18, 32]; // #0B1220
-const TILE_TOP = [18, 30, 48]; // subtle lift, top-left
-const CHECK = [238, 242, 234]; // #EEF2EA
-const ACCENT = [125, 211, 252]; // #7DD3FC
+const TILE_TOP = [18, 30, 48]; // #121E30
+const CREAM = [238, 242, 234]; // #EEF2EA
+const ACCENT = [125, 211, 252]; // #7DD3FC — up candles
+const ROSE = [253, 164, 175]; // #FDA4AF — down candles
 
-const CHECK_PTS = {
-  p1: [0.295, 0.525],
-  p2: [0.445, 0.675],
-  p3: [0.705, 0.355],
-};
-const CHECK_W = 0.095;
-
-const CANDLE = {
-  x: CHECK_PTS.p3[0],
-  bodyTop: 0.155,
-  bodyBottom: 0.33,
-  bodyW: 0.085,
-  wickW: 0.016,
-  wickTop: 0.105,
-  wickBottom: 0.375,
+const MONITOR = {
+  screen: { cx: 0.5, cy: 0.43, w: 0.7, h: 0.5, r: 0.078 },
+  stroke: 0.058,
+  neck: { cx: 0.5, cy: 0.7, w: 0.105, h: 0.12, r: 0.03 },
+  base: { cx: 0.5, cy: 0.79, w: 0.31, h: 0.062, r: 0.031 },
 };
 
-function checkSdf(px, py, s, width = CHECK_W) {
-  const a = sdSegment(px, py, CHECK_PTS.p1[0] * s, CHECK_PTS.p1[1] * s, CHECK_PTS.p2[0] * s, CHECK_PTS.p2[1] * s);
-  const b = sdSegment(px, py, CHECK_PTS.p2[0] * s, CHECK_PTS.p2[1] * s, CHECK_PTS.p3[0] * s, CHECK_PTS.p3[1] * s);
-  return Math.min(a, b) - (width * s) / 2;
+const CANDLES = [
+  { x: 0.31, top: 0.455, bottom: 0.56, wickTop: 0.415, wickBottom: 0.594, up: true },
+  { x: 0.4367, top: 0.385, bottom: 0.5, wickTop: 0.345, wickBottom: 0.54, up: false },
+  { x: 0.5633, top: 0.345, bottom: 0.455, wickTop: 0.305, wickBottom: 0.49, up: true },
+  { x: 0.69, top: 0.288, bottom: 0.398, wickTop: 0.252, wickBottom: 0.438, up: false },
+].map((c) => ({ ...c, w: 0.07, wickW: 0.017, r: 0.019, color: c.up ? ACCENT : ROSE }));
+
+// Fewer, chunkier candles once the icon gets small (≤ 32 px).
+const SMALL_CANDLES = [
+  { x: 0.315, top: 0.445, bottom: 0.565, wickTop: 0.405, wickBottom: 0.595, up: true },
+  { x: 0.5, top: 0.365, bottom: 0.495, wickTop: 0.325, wickBottom: 0.535, up: false },
+  { x: 0.685, top: 0.3, bottom: 0.42, wickTop: 0.262, wickBottom: 0.458, up: true },
+].map((c) => ({ ...c, w: 0.095, wickW: 0.03, r: 0.03, color: c.up ? ACCENT : ROSE }));
+
+function monitorSdf(px, py, s) {
+  const m = MONITOR;
+  const ring =
+    Math.abs(sdRoundRect(px, py, m.screen.cx * s, m.screen.cy * s, m.screen.w * s, m.screen.h * s, m.screen.r * s)) -
+    (m.stroke * s) / 2;
+  const neck = sdRoundRect(px, py, m.neck.cx * s, m.neck.cy * s, m.neck.w * s, m.neck.h * s, m.neck.r * s);
+  const base = sdRoundRect(px, py, m.base.cx * s, m.base.cy * s, m.base.w * s, m.base.h * s, m.base.r * s);
+  return Math.min(ring, neck, base);
 }
 
-function candleSdf(px, py, s, simple = false) {
-  const x = CANDLE.x * s;
-  const geom = simple
-    ? { top: 0.19, bottom: 0.365, width: 0.125, radius: 0.024 }
-    : { top: CANDLE.bodyTop, bottom: CANDLE.bodyBottom, width: CANDLE.bodyW, radius: 0.017 };
-  const bodyW = geom.width * s;
-  const bodyH = (geom.bottom - geom.top) * s;
-  const bodyCy = ((geom.top + geom.bottom) / 2) * s;
-  let d = sdRoundRect(px, py, x, bodyCy, bodyW, bodyH, s * geom.radius);
-  if (!simple) {
-    const wickW = CANDLE.wickW * s;
-    const topWickTop = CANDLE.wickTop * s;
-    const topWickBottom = CANDLE.bodyTop * s;
-    const botWickTop = CANDLE.bodyBottom * s;
-    const botWickBottom = CANDLE.wickBottom * s;
-    d = Math.min(
-      d,
-      sdRoundRect(px, py, x, (topWickTop + topWickBottom) / 2, wickW, topWickBottom - topWickTop, wickW / 2),
-      sdRoundRect(px, py, x, (botWickTop + botWickBottom) / 2, wickW, botWickBottom - botWickTop, wickW / 2),
-    );
-  }
-  return d;
+function candleSdf(px, py, s, c) {
+  const cx = c.x * s;
+  const bw = c.w * s;
+  const bh = (c.bottom - c.top) * s;
+  const bcy = ((c.top + c.bottom) / 2) * s;
+  const body = sdRoundRect(px, py, cx, bcy, bw, bh, c.r * s);
+  const wickW = c.wickW * s;
+  const topWick = sdSegment(px, py, cx, c.wickTop * s, cx, c.top * s) - wickW / 2;
+  const botWick = sdSegment(px, py, cx, c.bottom * s, cx, c.wickBottom * s) - wickW / 2;
+  return Math.min(body, topWick, botWick);
 }
 
 function iconPixels(size, { tray = false, template = false } = {}) {
@@ -140,7 +137,8 @@ function iconPixels(size, { tray = false, template = false } = {}) {
   const margin = tray ? 1 : Math.round(s * 0.023);
   const tileW = s - margin * 2;
   const radius = tray ? tileW / 2 : tileW * 0.22;
-  const simple = size < 48;
+  const simple = size < 48 || tray;
+  const candles = simple ? SMALL_CANDLES : CANDLES;
   const bgCenter = s / 2;
 
   for (let y = 0; y < s; y++) {
@@ -155,7 +153,8 @@ function iconPixels(size, { tray = false, template = false } = {}) {
       if (bgA <= 0) continue;
 
       if (template) {
-        const d = Math.min(checkSdf(px, py, s), candleSdf(px, py, s, simple));
+        let d = monitorSdf(px, py, s);
+        for (const c of candles) d = Math.min(d, candleSdf(px, py, s, c));
         const a = smooth(d, 1.0);
         if (a <= 0) continue;
         buffer[i] = 0;
@@ -169,16 +168,16 @@ function iconPixels(size, { tray = false, template = false } = {}) {
       if (tray) {
         const t = Math.max(0, Math.min(1, (px + py) / (2 * s)));
         rgb = mix(ACCENT, [56, 189, 248], t);
-        const glyph = Math.min(checkSdf(px, py, s, CHECK_W * 1.05), candleSdf(px, py, s, true));
-        const a = smooth(glyph, 1.0);
-        rgb = mix(rgb, INK, a);
+        let glyph = monitorSdf(px, py, s);
+        for (const c of candles) glyph = Math.min(glyph, candleSdf(px, py, s, c));
+        rgb = mix(rgb, INK, smooth(glyph, 1.0));
       } else {
         const t = Math.max(0, Math.min(1, (px / s) * 0.45 + (py / s) * 0.55));
         rgb = mix(TILE_TOP, INK, t);
-        const c = smooth(checkSdf(px, py, s), 1.1);
-        rgb = mix(rgb, CHECK, c);
-        const a = smooth(candleSdf(px, py, s, simple), 1.05);
-        rgb = mix(rgb, ACCENT, a);
+        rgb = mix(rgb, CREAM, smooth(monitorSdf(px, py, s), 1.1));
+        for (const c of candles) {
+          rgb = mix(rgb, c.color, smooth(candleSdf(px, py, s, c), 1.0));
+        }
       }
 
       buffer[i] = rgb[0];
@@ -231,18 +230,38 @@ function buildIcns(entries) {
   return Buffer.concat([head, body]);
 }
 
-// ---- SVG master -----------------------------------------------------------
+// ---- SVG masters ----------------------------------------------------------
 
 const S = 1024;
-const n = (v) => +(v * S).toFixed(2);
-const p1 = [n(CHECK_PTS.p1[0]), n(CHECK_PTS.p1[1])];
-const p2 = [n(CHECK_PTS.p2[0]), n(CHECK_PTS.p2[1])];
-const p3 = [n(CHECK_PTS.p3[0]), n(CHECK_PTS.p3[1])];
-const candleX = n(CANDLE.x);
-const bodyW = n(CANDLE.bodyW);
-const bodyTop = n(CANDLE.bodyTop);
-const bodyBottom = n(CANDLE.bodyBottom);
-const wickW = n(CANDLE.wickW);
+const f = (v) => +(v * S).toFixed(1);
+const f1 = (v) => +(v * S).toFixed(2);
+
+function monitorSvg(scale, cream = '#EEF2EA') {
+  const m = MONITOR;
+  const sc = scale / S; // scale is always S here; kept for lockup reuse
+  const sw = f1(m.stroke * sc);
+  const screen = `<rect x="${f1((m.screen.cx - m.screen.w / 2) * sc)}" y="${f1((m.screen.cy - m.screen.h / 2) * sc)}" width="${f1(m.screen.w * sc)}" height="${f1(m.screen.h * sc)}" rx="${f1(m.screen.r * sc)}" fill="none" stroke="${cream}" stroke-width="${sw}"/>`;
+  const rect = (b) =>
+    `<rect x="${f1((b.cx - b.w / 2) * sc)}" y="${f1((b.cy - b.h / 2) * sc)}" width="${f1(b.w * sc)}" height="${f1(b.h * sc)}" rx="${f1(b.r * sc)}" fill="${cream}"/>`;
+  return `${screen}${rect(m.neck)}${rect(m.base)}`;
+}
+
+const hex = (rgb) => `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+
+function candleSvg(c, scale, upFill, downFill) {
+  const sc = scale / S;
+  const fill = c.up ? upFill : downFill;
+  const body = `<rect x="${f1((c.x - c.w / 2) * sc)}" y="${f1(c.top * sc)}" width="${f1(c.w * sc)}" height="${f1((c.bottom - c.top) * sc)}" rx="${f1(c.r * sc)}" fill="${fill}"/>`;
+  const wick = (y1, y2) =>
+    y2 > y1
+      ? `<rect x="${f1((c.x - c.wickW / 2) * sc)}" y="${f1(y1 * sc)}" width="${f1(c.wickW * sc)}" height="${f1((y2 - y1) * sc)}" rx="${f1((c.wickW / 2) * sc)}" fill="${fill}"/>`
+      : '';
+  return `${wick(c.wickTop, c.top)}${wick(c.bottom, c.wickBottom)}${body}`;
+}
+
+function glyphSvg(cream = '#EEF2EA', upFill = hex(ACCENT), downFill = hex(ROSE)) {
+  return `${monitorSvg(S, cream)}${CANDLES.map((c) => candleSvg(c, S, upFill, downFill)).join('')}`;
+}
 
 const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <defs>
@@ -252,10 +271,13 @@ const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"
     </linearGradient>
   </defs>
   <rect x="24" y="24" width="976" height="976" rx="215" fill="url(#tile)"/>
-  <path d="M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]}" fill="none" stroke="#EEF2EA" stroke-width="${(CHECK_W * S).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="${(candleX - bodyW / 2).toFixed(1)}" y="${bodyTop.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${(bodyBottom - bodyTop).toFixed(1)}" rx="17" fill="#7DD3FC"/>
-  <rect x="${(candleX - wickW / 2).toFixed(1)}" y="${n(CANDLE.wickTop)}" width="${wickW}" height="${(bodyTop - n(CANDLE.wickTop)).toFixed(1)}" rx="${(wickW / 2).toFixed(1)}" fill="#7DD3FC"/>
-  <rect x="${(candleX - wickW / 2).toFixed(1)}" y="${bodyBottom.toFixed(1)}" width="${wickW}" height="${(n(CANDLE.wickBottom) - bodyBottom).toFixed(1)}" rx="${(wickW / 2).toFixed(1)}" fill="#7DD3FC"/>
+  ${glyphSvg()}
+</svg>
+`;
+
+const lightIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect x="24" y="24" width="976" height="976" rx="215" fill="#F5EFE6"/>
+  ${glyphSvg('#0B1220', '#0EA5E9', '#E11D48')}
 </svg>
 `;
 
@@ -268,12 +290,7 @@ const lockupSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 420
   </defs>
   <g transform="translate(40 50)">
     <rect x="0" y="0" width="320" height="320" rx="70" fill="url(#tile)"/>
-    <g transform="scale(0.3125)">
-      <path d="M ${p1[0]} ${p1[1]} L ${p2[0]} ${p2[1]} L ${p3[0]} ${p3[1]}" fill="none" stroke="#EEF2EA" stroke-width="${(CHECK_W * S).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>
-      <rect x="${(candleX - bodyW / 2).toFixed(1)}" y="${bodyTop.toFixed(1)}" width="${bodyW.toFixed(1)}" height="${(bodyBottom - bodyTop).toFixed(1)}" rx="17" fill="#7DD3FC"/>
-      <rect x="${(candleX - wickW / 2).toFixed(1)}" y="${n(CANDLE.wickTop)}" width="${wickW}" height="${(bodyTop - n(CANDLE.wickTop)).toFixed(1)}" rx="${(wickW / 2).toFixed(1)}" fill="#7DD3FC"/>
-      <rect x="${(candleX - wickW / 2).toFixed(1)}" y="${bodyBottom.toFixed(1)}" width="${wickW}" height="${(n(CANDLE.wickBottom) - bodyBottom).toFixed(1)}" rx="${(wickW / 2).toFixed(1)}" fill="#7DD3FC"/>
-    </g>
+    <g transform="scale(0.3125)">${glyphSvg()}</g>
   </g>
   <text x="410" y="190" fill="#EEF2EA" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="92" font-weight="600" letter-spacing="-2">Trade Desk</text>
   <text x="412" y="252" fill="#8F9AA4" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="34" font-weight="500" letter-spacing="0.5">Capture. Check. Review.</text>
@@ -283,10 +300,10 @@ const lockupSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 420
 // ---- Write files ----------------------------------------------------------
 
 fs.writeFileSync(path.join(outDir, 'icon.svg'), iconSvg);
+fs.writeFileSync(path.join(brandDir, 'icon-light.svg'), lightIconSvg);
 fs.writeFileSync(path.join(brandDir, 'trade-desk-lockup.svg'), lockupSvg);
 
-const full = iconPixels(1024);
-fs.writeFileSync(path.join(outDir, 'icon.png'), full);
+fs.writeFileSync(path.join(outDir, 'icon.png'), iconPixels(1024));
 for (const size of [512, 256, 128, 64, 48, 32, 24, 16]) {
   fs.writeFileSync(path.join(outDir, `icon-${size}.png`), iconPixels(size));
 }

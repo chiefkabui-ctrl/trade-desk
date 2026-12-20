@@ -1,5 +1,10 @@
 # Trade Desk
 
+<img src="assets/icon.png" width="84" align="right" alt="Trade Desk logo" />
+
+[![Download for Windows](https://img.shields.io/badge/Download%20for%20Windows-v0.1.0-2ea44f?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/chiefkabui-ctrl/trade-desk/releases/download/v0.1.0/Trade.Desk.Setup.0.1.0.exe)
+[![Download Portable](https://img.shields.io/badge/Download%20Portable-v0.1.0-0284c7?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/chiefkabui-ctrl/trade-desk/releases/download/v0.1.0/Trade.Desk.0.1.0.exe)
+
 A standalone, local-first desktop trading journal with fast chart capture, screen clips, a per-trade rules checklist, and a hybrid window (large resizable dashboard or floating mini widget). Runs on **Windows**, **macOS**, and **Linux**.
 
 Trade Desk is intentionally trade-only and generic: there are no broker, exchange, account, or platform integrations, and nothing is written into ChiefGPT journals or vaults.
